@@ -1,0 +1,133 @@
+const botaoDeUpload =document.querySelector("[data-upload-botao]");
+const inputUpload = document.querySelector("[data-imagem-upload]");
+
+botaoDeUpload.addEventListener("click", () => {
+    inputUpload.click();
+});
+
+function lerConteudoDoArquivo (arquivo){
+    return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onload = () => {
+            resolve({ url: leitor.result, nome: arquivo.name})
+        }
+
+        leitor.onerror = () => {
+            reject(`Erro na leitura do arquivo ${arquivo.name}`)
+        }
+
+        leitor.readAsDataURL(arquivo)
+    })
+}
+
+const imagemPrincipal = document.querySelector(".main-imagem img");
+const nomeDaImagem = document.querySelector(".container-imagem-nome p");
+
+inputUpload.addEventListener("change", async (evento) => {
+    const arquivo = evento.target.files[0];
+
+    if(arquivo){
+        try{
+            const conteudoDoArquivo = await lerConteudoDoArquivo(arquivo);
+            imagemPrincipal.src = conteudoDoArquivo.url;
+            nomeDaImagem.textContent = conteudoDoArquivo.nome;
+        }catch(erro){
+        console.log("Erro na leitura do arquivo");
+        }
+    }
+    
+});
+const inputTags = document.querySelector("[data-input-tags]");
+const listaTags = document.querySelector("[data-lista-tags]");
+
+
+
+listaTags.addEventListener("click" ,(evento) => {
+    if(evento.target.classList.contains("remove-tag")){
+        const removerTag = evento.target.parentElement;
+        listaTags.removeChild(removerTag);
+    }
+})
+
+const tagsDisponiveis = ["Front-end", "Programação", "Data Science", "Full-stack", "HTML", "CSS", "JavaScript"];
+
+async function verificaTagsDisponive(tagTexto) {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            resolve(tagsDisponiveis.includes(tagTexto))
+        }, 1000)
+    })
+}
+
+inputTags.addEventListener("keypress", async (evento) => {
+    if(evento.key === "Enter"){
+        evento.preventDefault();
+        const tagTexto = inputTags.value.trim();
+        if(tagTexto !== ""){
+            try{
+                const tagExiste = await verificaTagsDisponive(tagTexto);
+                if(tagExiste){
+
+                    const tagNova = document.createElement("li");
+                    tagNova.innerHTML = `<p>${tagTexto}</p> <img src="./img/close-black.svg" class="remove-tag">`
+                    listaTags.appendChild(tagNova);
+                    inputTags.value = "";
+                }else{
+                    alert("Tag não encontrada!")
+                }
+            }catch(error){
+                console.log("Erro ao verificar a existencia da tag");
+                alert("Erro ao verificar a existencia da tag. verifique o console.")
+                
+            }
+        }
+    }
+});
+
+const botaoPublicar = document.querySelector("[data-botao-publicar]");
+
+async function publicarProjeto(nomeDoProjeto, descricaoProjeto, tagsProjeto) {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            const deuCerto = Math.random() > 0.5;
+            if(deuCerto){
+                resolve("Projeto publicado com sucesso");
+            }else{
+                reject("Erro ao publicar projeto")
+                
+            }
+        }, 2000)
+    })
+}
+
+botaoPublicar.addEventListener("click", async (evento) => {
+    evento.preventDefault();
+
+    const nomeDoProjeto = document.querySelector("[data-nome-projeto]").value;
+    const descricaoProjeto = document.querySelector("[data-descricao-projeto]").value;
+    const tagsProjeto = Array.from(listaTags.querySelectorAll("p")).map((tag) => tag.textContent);
+
+    try{
+        const resultado = await publicarProjeto(nomeDoProjeto,descricaoProjeto, tagsProjeto);
+        console.log(resultado);
+        alert("Deu tudo certo!")
+    }catch(error){
+        console.log("Deu errado: ", error);
+        alert("Deu tudo errado!");
+    }
+
+});
+
+const botaoDescartar = document.querySelector("[data-botao-descatar]");
+
+botaoDescartar.addEventListener("click", (evento) => {
+    evento.preventDefault();
+
+    const formulario = document.querySelector("form");
+    formulario.reset();
+
+    imagemPrincipal.src = "./img/imagem1.png"
+    nomeDaImagem.textContent = "imagem_projeto.png";
+
+    listaTags.innerHTML= "";
+})
